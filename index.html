@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Portal</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #121212, #1db954);
+      margin: 0;
+      padding: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .container {
+      background: rgba(0, 0, 0, 0.85);
+      padding: 30px;
+      border-radius: 15px;
+      width: 400px;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+      animation: slideUp 1s ease;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    h2 {
+      color: #1db954;
+      margin-bottom: 10px;
+      animation: glow 2s infinite alternate;
+    }
+
+    @keyframes glow {
+      from { text-shadow: 0 0 5px #1db954; }
+      to { text-shadow: 0 0 20px #1db954, 0 0 40px #1db954; }
+    }
+
+    nav a {
+      margin: 0 10px;
+      color: #b3b3b3;
+      cursor: pointer;
+      text-decoration: none;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+
+    nav a:hover, nav a.active {
+      color: #1db954;
+      transform: scale(1.1);
+    }
+
+    form {
+      display: none;
+      margin-top: 20px;
+      animation: fadeIn 0.6s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    input, textarea {
+      width: 90%;
+      padding: 12px;
+      margin: 10px 0;
+      border: none;
+      border-radius: 8px;
+      outline: none;
+      transition: all 0.3s;
+    }
+
+    input:focus, textarea:focus {
+      box-shadow: 0 0 10px #1db954;
+      transform: scale(1.05);
+    }
+
+    button {
+      background: #1db954;
+      border: none;
+      padding: 12px 25px;
+      border-radius: 8px;
+      cursor: pointer;
+      color: white;
+      font-weight: bold;
+      transition: all 0.3s ease;
+    }
+
+    button:hover {
+      background: #17a74b;
+      transform: scale(1.1) rotate(-2deg);
+      box-shadow: 0 0 15px #1db954;
+    }
+
+    /* Popup styling */
+    .popup {
+      position: fixed;
+      top: 20px;
+      right: -400px;
+      background: #1db954;
+      color: white;
+      padding: 15px 25px;
+      border-radius: 8px;
+      font-weight: bold;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+      animation: slideIn 0.5s forwards, fadeOut 0.5s forwards 3s;
+    }
+    .popup.error { background: #e74c3c; }
+
+    @keyframes slideIn {
+      to { right: 20px; }
+    }
+    @keyframes fadeOut {
+      to { opacity: 0; transform: translateX(100px); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>User Portal</h2>
+    <nav>
+      <a onclick="showForm('login')" class="active">Login</a> |
+      <a onclick="showForm('register')">Register</a> |
+      <a onclick="showForm('feedback')">Feedback</a>
+    </nav>
+
+    <!-- Login -->
+    <form id="login" style="display:block;" action="portal.php" method="POST">
+      <input type="hidden" name="action" value="login">
+      <input type="text" name="username" placeholder="Username" required><br>
+      <input type="password" name="password" placeholder="Password" required><br>
+      <button type="submit">Login</button>
+    </form>
+
+    <!-- Register -->
+    <form id="register" action="portal.php" method="POST">
+      <input type="hidden" name="action" value="register">
+      <input type="text" name="username" placeholder="Username" required><br>
+      <input type="email" name="email" placeholder="Email" required><br>
+      <input type="password" name="password" placeholder="Password" required><br>
+      <button type="submit">Register</button>
+    </form>
+
+    <!-- Feedback -->
+    <form id="feedback" action="portal.php" method="POST">
+      <input type="hidden" name="action" value="feedback">
+      <input type="text" name="name" placeholder="Your Name" required><br>
+      <input type="email" name="email" placeholder="Your Email" required><br>
+      <textarea name="message" placeholder="Your Feedback" rows="4" required></textarea><br>
+      <button type="submit">Send Feedback</button>
+    </form>
+  </div>
+
+  <!-- Popup container -->
+  <div id="popup" class="popup" style="display:none;"></div>
+
+  <script>
+    function showForm(formId) {
+      document.querySelectorAll("form").forEach(f => f.style.display = "none");
+      document.getElementById(formId).style.display = "block";
+      document.querySelectorAll("nav a").forEach(a => a.classList.remove("active"));
+      document.querySelector(`nav a[onclick="showForm('${formId}')"]`).classList.add("active");
+    }
+
+    // Handle status messages from PHP
+    const params = new URLSearchParams(window.location.search);
+    if (params.has("status")) {
+      const popup = document.getElementById("popup");
+      popup.innerText = params.get("status");
+      popup.classList.add(params.get("type") === "error" ? "error" : "success");
+      popup.style.display = "block";
+    }
+  </script>
+</body>
+</html>
